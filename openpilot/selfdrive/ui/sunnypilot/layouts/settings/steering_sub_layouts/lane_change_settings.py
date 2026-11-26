@@ -46,6 +46,15 @@ class LaneChangeSettingsLayout(Widget):
                       f"2 {tr('s')}" if x == 4 else
                       f"3 {tr('s')}")
     )
+    self._lane_change_speed = option_item_sp(
+      title=lambda: tr("Lane Change Speed"),
+      param="LaneChangeSpeed",
+      description=lambda: tr("Sets how quickly steering moves into the adjacent lane. Higher values change lanes " +
+                             "more quickly; lower values make steering gentler. 10 matches stock behavior. Default is 5."),
+      min_value=1,
+      max_value=10,
+      value_change_step=1,
+    )
     self._bsm_delay = toggle_item_sp(
       param="AutoLaneChangeBsmDelay",
       title=lambda: tr("Auto Lane Change: Delay with Blind Spot"),
@@ -60,6 +69,8 @@ class LaneChangeSettingsLayout(Widget):
 
     items = [
       self._lane_change_timer,
+      LineSeparatorSP(40),
+      self._lane_change_speed,
       LineSeparatorSP(40),
       self._bsm_delay,
       LineSeparatorSP(40),

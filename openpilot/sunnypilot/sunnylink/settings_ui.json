@@ -480,6 +480,15 @@
               ]
             },
             {
+              "key": "LaneChangeSpeed",
+              "widget": "option",
+              "title": "Lane Change Speed",
+              "description": "Sets how quickly steering moves into the adjacent lane. Higher values change lanes more quickly; lower values make steering gentler. 10 matches stock behavior. Default is 5.",
+              "min": 1,
+              "max": 10,
+              "step": 1
+            },
+            {
               "key": "RoadEdgeLaneChangeEnabled",
               "widget": "toggle",
               "title": "Block Lane Change: Road Edge Detection",

@@ -23,6 +23,7 @@ from openpilot.selfdrive.modeld.modeld import LAT_SMOOTH_SECONDS
 from openpilot.selfdrive.locationd.helpers import PoseCalibrator, Pose
 
 from openpilot.sunnypilot.selfdrive.controls.controlsd_ext import ControlsExt
+from openpilot.sunnypilot.selfdrive.controls.lib.lane_change_smoother import limit_rate
 
 State = log.SelfdriveState.OpenpilotState
 LaneChangeState = log.LaneChangeState
@@ -144,6 +145,11 @@ class Controls(ControlsExt):
       new_desired_curvature = self.sm['lateralManeuverPlan'].desiredCurvature if CC.latActive else self.curvature
     else:
       new_desired_curvature = model_v2.action.desiredCurvature if CC.latActive else self.curvature
+    # sunnypilot: Lane Change Speed - limit how quickly steering moves into the adjacent lane
+    lane_change_factor = self.lane_change_smoother.update(active=CC.latActive, lane_change_state=model_v2.meta.laneChangeState,
+                                                          speed=CS.vEgo, duration=self.lane_change_duration,
+                                                          previous=self.desired_curvature, desired=new_desired_curvature)
+    new_desired_curvature = limit_rate(CS.vEgo, self.desired_curvature, new_desired_curvature, lane_change_factor)
     self.desired_curvature, curvature_limited = clip_curvature(CS.vEgo, self.desired_curvature, new_desired_curvature, lp.roll)
     lat_delay = self.sm["lateralDelay"].lateralDelay + LAT_SMOOTH_SECONDS
 
